@@ -71,6 +71,9 @@ def test_checkin_success_with_cached_seed_building(monkeypatch):
         def export_cookies(self):
             return [{"name": "CASTGC", "value": "tgt", "domain": "ca.csu.edu.cn", "path": "/"}]
 
+        def has_login_cookie(self):
+            return False
+
         def login(self, username, password=None, captcha_solver=None):
             if password is None:
                 raise cas.PasswordRequiredError("need pw")

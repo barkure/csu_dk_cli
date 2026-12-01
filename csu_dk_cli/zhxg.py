@@ -94,6 +94,9 @@ class ZhxgClient:
     def export_cookies(self) -> list[dict]:
         return dump_cookies(self.session)
 
+    def has_login_cookie(self) -> bool:
+        return any(cookie.name.upper() == "CASTGC" for cookie in self.session.cookies)
+
     def login(self, username: str, password: str | None = None) -> str:
         html = cas_login(self.session, username, password, CAS_CALLBACK, timeout=self.timeout)
         return self._exchange_callback(html)

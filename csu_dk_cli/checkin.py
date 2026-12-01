@@ -71,11 +71,12 @@ def _login_with_fallback(
     password_provider: Callable[[], str] | None,
 ) -> None:
     """优先用已有 CAS Cookie 免密换取 token；失效后再使用密码登录。"""
-    try:
-        client.login(username, None)
-        return
-    except PasswordRequiredError:
-        pass
+    if client.has_login_cookie():
+        try:
+            client.login(username, None)
+            return
+        except PasswordRequiredError:
+            pass
 
     actual_password = password
     if not actual_password and password_provider is not None:
