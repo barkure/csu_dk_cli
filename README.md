@@ -1,23 +1,37 @@
 # csu-dk-cli
 
-## 使用
+## macOS / Linux
 
-校园网环境下：
+安装：
 
-```bash
-uv sync
-uv run csu-dk
+```sh
+curl -fsSL https://ssuu.us/csudk/sh/install.sh | sh
 ```
 
-首次运行输入学号和密码，登录态与定位坐标保存在 `~/.csu_dk/state.json`（不保存密码），后续运行直接复用。
+卸载：
 
-```bash
-uv run csu-dk --status   # 仅查询状态
-uv run csu-dk --logout   # 清除本地状态
-uv run csu-dk --help     # 查看全部参数
+```sh
+curl -fsSL https://ssuu.us/csudk/sh/uninstall.sh | sh
 ```
 
-退出码：`0` 成功/已打/无需打卡，`2` 不在打卡时段，`1` 失败。
+## Windows
+
+安装（PowerShell）：
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://ssuu.us/csudk/pwsh/install.ps1 | iex"
+```
+
+卸载：
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://ssuu.us/csudk/pwsh/uninstall.ps1 | iex"
+```
+
+## 说明
+
+- 安装时可设置每日打卡时间（默认 `20:05`），系统会在设定时间及 30 分钟后各执行一次（已打过自动跳过）。
+- 需修改账号、密码或打卡时间时，重新执行安装命令即可。
 
 ## 许可证
 
