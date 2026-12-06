@@ -114,3 +114,17 @@ func TestStateStoreRoundtripAndClear(t *testing.T) {
 		t.Fatalf("expected empty last username after clear, got %q", got)
 	}
 }
+
+func TestTruthyAcceptsNumericFlags(t *testing.T) {
+	// 服务端返回 sfydk 为 0/1 整数，json 解码为 float64。
+	var data map[string]any
+	if err := json.Unmarshal([]byte(`{"sfydk":1,"sfmdk":0,"kdk":true,"x":"1","y":"false"}`), &data); err != nil {
+		t.Fatal(err)
+	}
+	cases := map[string]bool{"sfydk": true, "sfmdk": false, "kdk": true, "x": true, "y": false, "missing": false}
+	for key, want := range cases {
+		if got := zhxg.Truthy(data[key]); got != want {
+			t.Errorf("truthy(%s=%v) = %v, want %v", key, data[key], got, want)
+		}
+	}
+}

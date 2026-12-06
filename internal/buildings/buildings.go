@@ -8,6 +8,8 @@ import (
 	"math"
 	"math/rand/v2"
 	"strings"
+
+	"csu_dk_cli/internal/zhxg"
 )
 
 //go:embed buildings.json
@@ -269,7 +271,7 @@ func ForStudent(client Checker, name, dklb string) (Point, string, map[string]an
 			if err != nil {
 				return Point{}, "", nil, "", err
 			}
-			if canDk, _ := found["canDk"].(bool); canDk {
+			if zhxg.Truthy(found["canDk"]) {
 				return cached, schoolName, found, "cache", nil
 			}
 		}
@@ -284,7 +286,7 @@ func ForStudent(client Checker, name, dklb string) (Point, string, map[string]an
 			schoolName = yxMc
 		}
 	}
-	if canDk, _ := probe["canDk"].(bool); canDk && probe["pcMi"] == nil {
+	if zhxg.Truthy(probe["canDk"]) && probe["pcMi"] == nil {
 		return Base(), schoolName, probe, "base_accepted", nil
 	}
 	if !hasName {
@@ -293,7 +295,7 @@ func ForStudent(client Checker, name, dklb string) (Point, string, map[string]an
 			if err != nil {
 				return Point{}, "", nil, "", err
 			}
-			if canDk, _ := found["canDk"].(bool); canDk {
+			if zhxg.Truthy(found["canDk"]) {
 				return cached, schoolName, found, "cache", nil
 			}
 		}

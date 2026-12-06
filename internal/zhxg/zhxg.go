@@ -302,6 +302,22 @@ func (c *Client) Post(path string, payload any) (map[string]any, error) {
 	return out, nil
 }
 
+// Truthy 解析接口里的标志位：服务端对 sfydk 等字段返回 0/1 整数，
+// 有的字段返回布尔值，也兼容 "1"/"true" 字符串。
+func Truthy(v any) bool {
+	switch x := v.(type) {
+	case bool:
+		return x
+	case float64:
+		return x != 0
+	case string:
+		s := strings.TrimSpace(strings.ToLower(x))
+		return s == "1" || s == "true"
+	default:
+		return false
+	}
+}
+
 func (c *Client) DKStatus(dklb string) (map[string]any, error) {
 	return c.Post("/qxj-padkglxx/queryKqDkbc", map[string]any{
 		"paramsData": map[string]any{"dklb": dklb},

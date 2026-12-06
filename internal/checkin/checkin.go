@@ -49,7 +49,7 @@ func dklbForType(lx string) string {
 }
 
 func outsideWindow(data map[string]any) bool {
-	if canDk, _ := data["kdk"].(bool); canDk {
+	if zhxg.Truthy(data["kdk"]) {
 		return false
 	}
 	reason := fmt.Sprint(data["bkyy"])
@@ -130,7 +130,7 @@ func jitterCoord(client *zhxg.Client, p buildings.Point, dklb string, radius flo
 		if err != nil {
 			continue
 		}
-		if canDk, _ := judged["canDk"].(bool); canDk {
+		if zhxg.Truthy(judged["canDk"]) {
 			return cand
 		}
 	}
@@ -174,7 +174,7 @@ func confirmSubmit(client *zhxg.Client, dklb string) (bool, string) {
 			continue
 		}
 		data, _ := resp["data"].(map[string]any)
-		if sfydk, _ := data["sfydk"].(bool); sfydk {
+		if zhxg.Truthy(data["sfydk"]) {
 			dksj, _ := data["dksj"].(string)
 			return true, dksj
 		}
@@ -263,7 +263,7 @@ func Run(username, password string, st state.AccountState, statusOnly bool, pass
 	}
 	persistClient(&current, client)
 
-	if sfydk, _ := data["sfydk"].(bool); sfydk {
+	if zhxg.Truthy(data["sfydk"]) {
 		dksj, _ := data["dksj"].(string)
 		shown := dksj
 		if shown == "" {
@@ -278,7 +278,7 @@ func Run(username, password string, st state.AccountState, statusOnly bool, pass
 		}, current, nil
 	}
 
-	if kdk, _ := data["kdk"].(bool); !kdk {
+	if !zhxg.Truthy(data["kdk"]) {
 		reason, _ := data["bkyy"].(string)
 		if reason == "" {
 			reason = "未知原因"
@@ -335,7 +335,7 @@ func Run(username, password string, st state.AccountState, statusOnly bool, pass
 		if resp, err := client.CheckLocation(cached.Lon, cached.Lat, dklb); err == nil {
 			if locData, ok := resp["data"].(map[string]any); ok {
 				location = locData
-				if canDk, _ := locData["canDk"].(bool); canDk {
+				if zhxg.Truthy(locData["canDk"]) {
 					coord = cached
 					hasCoord = true
 					saveCoord = true
@@ -365,7 +365,7 @@ func Run(username, password string, st state.AccountState, statusOnly bool, pass
 		current.JD, current.WD = &coord.Lon, &coord.Lat
 	}
 
-	if canDk, _ := location["canDk"].(bool); !hasCoord || !canDk {
+	if !hasCoord || !zhxg.Truthy(location["canDk"]) {
 		msg, _ := location["msg"].(string)
 		if msg == "" {
 			msg, _ = location["reason"].(string)
