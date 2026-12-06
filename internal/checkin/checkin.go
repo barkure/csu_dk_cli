@@ -80,13 +80,19 @@ func loginWithFallback(client *zhxg.Client, username, password string, passwordP
 	return err
 }
 
+// isAuthCode 判断是否应重新登录后重试。400 出现在缓存的 token/casual
+// 失效时：服务端无法解密请求体，返回不带业务 code 的 Bad Request。
+func isAuthCode(code string) bool {
+	return code == "400" || code == "401" || code == "403"
+}
+
 func queryStatus(client *zhxg.Client, dklb string, st *state.AccountState) (map[string]any, string, error) {
 	resp, err := client.DKStatus(dklb)
 	if err != nil {
 		return nil, dklb, err
 	}
 	code := fmt.Sprint(resp["code"])
-	if code == "401" || code == "403" {
+	if isAuthCode(code) {
 		return resp, dklb, nil
 	}
 	data, _ := resp["data"].(map[string]any)
@@ -112,7 +118,7 @@ func queryStatus(client *zhxg.Client, dklb string, st *state.AccountState) (map[
 		}
 		if fb, err := client.DKStatus(alt); err == nil {
 			fbCode := fmt.Sprint(fb["code"])
-			if fbCode == okCode || fbCode == noTaskCode || fbCode == "401" || fbCode == "403" {
+			if fbCode == okCode || fbCode == noTaskCode || isAuthCode(fbCode) {
 				return fb, alt, nil
 			}
 		}
@@ -235,7 +241,7 @@ func Run(username, password string, st state.AccountState, statusOnly bool, pass
 		if code == okCode || code == noTaskCode {
 			break
 		}
-		if (code != "401" && code != "403") || attempt == 1 {
+		if !isAuthCode(code) || attempt == 1 {
 			break
 		}
 		if err := loginWithFallback(client, username, password, passwordProvider); err != nil {

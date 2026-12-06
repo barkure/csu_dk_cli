@@ -6,7 +6,11 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"csu_dk_cli/internal/buildings"
@@ -112,5 +116,41 @@ func TestStateStoreRoundtripAndClear(t *testing.T) {
 	}
 	if got := store.LastUsername(); got != "" {
 		t.Fatalf("expected empty last username after clear, got %q", got)
+	}
+}
+
+type staticTransport struct {
+	status int
+	body   string
+}
+
+func (s staticTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	return &http.Response{
+		StatusCode: s.status,
+		Header:     http.Header{"Content-Type": []string{"application/json"}},
+		Body:       io.NopCloser(strings.NewReader(s.body)),
+		Request:    req,
+	}, nil
+}
+
+func TestPostMapsBareHTTPErrorToAuthCode(t *testing.T) {
+	client, err := zhxg.NewClient("ABCDEFGH12345678", "stale-token", nil)
+	if err != nil {
+		t.Fatalf("NewClient failed: %v", err)
+	}
+	client.HTTP.Transport = staticTransport{
+		status: http.StatusBadRequest,
+		body:   `{"timestamp":"2026-12-06T22:44:52.020+08:00","status":400,"error":"Bad Request","path":"/qxj/qxj-padkglxx/queryKqDkbc"}`,
+	}
+	resp, err := client.DKStatus("PA")
+	if err != nil {
+		t.Fatalf("DKStatus failed: %v", err)
+	}
+	code := fmt.Sprint(resp["code"])
+	if code != "400" {
+		t.Fatalf("expected code 400, got %q", code)
+	}
+	if !isAuthCode(code) {
+		t.Fatalf("expected %q to trigger re-login", code)
 	}
 }

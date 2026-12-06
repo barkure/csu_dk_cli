@@ -299,6 +299,13 @@ func (c *Client) Post(path string, payload any) (map[string]any, error) {
 			"data":    nil,
 		}, nil
 	}
+	// 网关/Spring 默认错误体（如缓存的 token 与 casual 失效时的 400 Bad Request）
+	// 没有业务 code，用 HTTP 状态补上，便于上层识别并重新登录。
+	if _, ok := out["code"]; !ok {
+		if status, ok := out["status"]; ok && status != nil {
+			out["code"] = fmt.Sprint(status)
+		}
+	}
 	return out, nil
 }
 
